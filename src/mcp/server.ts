@@ -47,7 +47,9 @@ export async function startMcpServer(engine: BrainEngine) {
     });
   });
 
-  const transport = new StdioServerTransport();
+  // SDK default is 10 MiB and overflow closes the transport, so log the reason.
+  const transport = new StdioServerTransport(process.stdin, process.stdout, { maxBufferSize: 32 * 1024 * 1024 });
+  server.onerror = (e) => process.stderr.write(`[gbrain-serve] transport error: ${e.message}\n`);
   await server.connect(transport);
 
   // Exit cleanly when MCP client disconnects (stdin EOF) or on signals.
