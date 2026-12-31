@@ -1067,7 +1067,8 @@ export async function runServeHttp(engine: BrainEngine, options: ServeHttpOption
     // !res.headersSent we emit a minimal JSON 500 so the client at least
     // gets parseable JSON back.
     try {
-      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined as any });
+      // SDK default is 4 MiB; put_page alone accepts 5,000,000 bytes of content.
+      const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined as any, maxRequestBodySize: 32 * 1024 * 1024 });
       await server.connect(transport);
       await transport.handleRequest(req, res, req.body);
     } catch (e) {
